@@ -257,7 +257,7 @@ function RouteComponent() {
                            transition-all duration-300 hover:-translate-y-2 border border-gray-100 dark:border-gray-700"
                 >
                   <div
-                    className={`w-14 h-14 bg-gradient-to-br ${colorClasses[cert.color]} rounded-xl flex items-center justify-center mb-4`}
+                    className={`w-14 h-14 bg-gradient-to-br ${colorClasses[cert.color as keyof typeof colorClasses]} rounded-xl flex items-center justify-center mb-4`}
                   >
                     <Icon className="text-white w-7 h-7" />
                   </div>

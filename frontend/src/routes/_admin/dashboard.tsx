@@ -106,7 +106,7 @@ function RouteComponent() {
            ) : (
              recentMessages.map((message) => (
                <div
-                 key={message.id}
+                 key={message._id}
                  className="flex items-start space-x-4 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                >
                  <div className="shrink-0">
@@ -159,7 +159,7 @@ function RouteComponent() {
          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
            {projects.slice(0, 3).map((project) => (
              <div
-               key={project.id}
+               key={project._id}
                className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden hover:shadow-lg transition-shadow"
              >
                <img

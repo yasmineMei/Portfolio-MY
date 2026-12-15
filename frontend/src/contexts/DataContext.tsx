@@ -1,3 +1,5 @@
+import type { Message, Project } from "@/types";
+import { API_URL } from "@/lib/api";
 import {
   createContext,
   useContext,
@@ -5,37 +7,6 @@ import {
   useEffect,
   type ReactNode,
 } from "react";
-
-// 1. Interface unique et cohérente
-export interface Message {
-  _id: string; // MongoDB utilise _id par défaut
-  id?: string; // Optionnel au cas où ton backend transforme l'id
-  name: string;
-  email: string;
-  subject: string;
-  message: string; // On utilise "message" (pas content) pour correspondre au formulaire
-  status: "lu" | "non-lu";
-  createdAt: string;
-}
-
-interface Project {
-  _id: string;
-  id?: string;
-  title: string;
-  category: "Web" | "Mobile" | "IA" | "Other";
-  description: string;
-  image: {
-    url: string;
-    publicId: string;
-  } | string;
-  technologies: string[];
-  githubUrl?: string;
-  liveUrl: string | undefined;
-  featured: boolean;
-  order: number;
-  createdAt: string;
-  updatedAt: string;
-}
 
 interface DataContextType {
   messages: Message[];
@@ -62,10 +33,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
     try {
       // On lance les deux requêtes en parallèle
       const [resMsg, resProj] = await Promise.all([
-        fetch("http://localhost:5000/api/messages", {
+        fetch(`${API_URL}/api/messages`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        fetch("http://localhost:5000/api/projects"), // Souvent public // Exemple pour une troisième API
+        fetch(`${API_URL}/api/projects`), // Souvent public // Exemple pour une troisième API
       ]);
 
       if (resMsg.ok) {
@@ -90,7 +61,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const updateMessage = async (id: string, updates: Partial<Message>) => {
     const token = localStorage.getItem("token");
     try {
-      const res = await fetch(`http://localhost:5000/api/messages/${id}`, {
+      const res = await fetch(`${API_URL}/api/messages/${id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -110,7 +81,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const deleteMessage = async (id: string) => {
     const token = localStorage.getItem("token");
     try {
-      const res = await fetch(`http://localhost:5000/api/messages/${id}`, {
+      const res = await fetch(`${API_URL}/api/messages/${id}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${token}`,

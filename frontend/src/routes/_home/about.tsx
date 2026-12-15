@@ -18,7 +18,6 @@ import {
   FaHeart,
 } from "react-icons/fa";
 
-import { Link } from "@tanstack/react-router";
 
 // Importez votre photo de profil
 import Profile from "@/images/profile.jpg";

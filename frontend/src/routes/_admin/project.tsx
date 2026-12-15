@@ -19,7 +19,7 @@ import {
 } from "../../components/ui/dialog";
 import { Plus, Edit, Trash2, ExternalLink, Github, Star } from "lucide-react";
 import { toast } from "sonner";
-import { type Project } from "../types";
+import { type Project } from "../../types";
 import { ProjectForm } from "../../components/project-form";
 import { projectService } from "@/services/projetService";
 
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_admin/project")({
 
 function RouteComponent() {
   // Extraction des fonctions du contexte DataContext
-  const { projects, setProjects, refreshData } = useData();
+  const { projects, setProjects } = useData();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
 

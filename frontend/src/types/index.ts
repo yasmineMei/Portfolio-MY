@@ -1,11 +1,11 @@
 export interface Message {
-  id: string;
+  _id: string;
   name: string;
   email: string;
   subject: string;
-  content: string;
+  message: string;
   status: "lu" | "non-lu";
-  createdAt: Date;
+  createdAt: string;
 }
 
 export interface Project {
@@ -13,11 +13,7 @@ export interface Project {
   title: string;
   category: "Web" | "Mobile" | "Data Science" | "Other";
   description: string;
-  image: {
-    // CORRECTION ICI
-    url: string;
-    publicId: string;
-  };
+  image: { url: string; publicId: string } | string;
   technologies: string[];
   githubUrl?: string;
   liveUrl?: string;

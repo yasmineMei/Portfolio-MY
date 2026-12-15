@@ -39,7 +39,7 @@ function RouteComponent() {
       // Il faut le mettre dans public/ et y accéder directement sans /public
 
       // Option 1: Téléchargement direct (si fichier dans public/)
-      const cvUrl = "/assets/doc/CV_yasmine_compressed.pdf";
+      const cvUrl = "/assets/CV_yasmine_compressed.pdf";
 
       // Option 2: Alternative si dans un sous-dossier
       // const cvUrl = "/doc/CV_yasmine_compressed.pdf";

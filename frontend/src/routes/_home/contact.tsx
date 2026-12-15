@@ -1,5 +1,6 @@
+import { API_URL } from "@/lib/api";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, FormEvent, ChangeEvent } from "react";
+import { useState, type FormEvent, type ChangeEvent } from "react";
 import {
   FaLinkedin,
   FaGithub,
@@ -40,7 +41,7 @@ function RouteComponent() {
    setIsSubmitting(true);
 
    try {
-     const response = await fetch("http://localhost:5000/api/messages", {
+     const response = await fetch(`${API_URL}/api/messages`, {
        method: "POST",
        headers: {
          "Content-Type": "application/json",

@@ -1,3 +1,4 @@
+import { API_URL } from "@/lib/api";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { useData } from "../../contexts/DataContext";
@@ -89,7 +90,7 @@ function RouteComponent() {
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `http://localhost:5000/api/messages/${selectedMessage._id}/reply`,
+        `${API_URL}/api/messages/${selectedMessage._id}/reply`,
         {
           method: "POST",
           headers: {

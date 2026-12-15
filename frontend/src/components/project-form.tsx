@@ -34,8 +34,6 @@ const projectSchema = z.object({
   featured: z.boolean().default(false),
 });
 
-type ProjectFormData = z.infer<typeof projectSchema>;
-
 interface ProjectFormProps {
   project?: Project;
   // Correction ici : On utilise 'technologies' au lieu de 'stack'
@@ -106,7 +104,7 @@ export function ProjectForm({ project, onSubmit, onCancel }: ProjectFormProps) {
             placeholder="Ex: Dashboard Admin"
           />
           {errors.title && (
-            <p className="text-sm text-red-600">{errors.title.message}</p>
+            <p className="text-sm text-red-600">{String(errors.title.message)}</p>
           )}
         </div>
 
@@ -128,7 +126,7 @@ export function ProjectForm({ project, onSubmit, onCancel }: ProjectFormProps) {
             </SelectContent>
           </Select>
           {errors.category && (
-            <p className="text-sm text-red-600">{errors.category.message}</p>
+            <p className="text-sm text-red-600">{String(errors.category.message)}</p>
           )}
         </div>
       </div>
@@ -138,7 +136,7 @@ export function ProjectForm({ project, onSubmit, onCancel }: ProjectFormProps) {
         <Label htmlFor="description">Description *</Label>
         <Textarea id="description" {...register("description")} rows={3} />
         {errors.description && (
-          <p className="text-sm text-red-600">{errors.description.message}</p>
+          <p className="text-sm text-red-600">{String(errors.description.message)}</p>
         )}
       </div>
 
