@@ -94,6 +94,7 @@ function RouteComponent() {
         <Header />
 
         <main className="flex-1  ">
+          
           {/* Section Principale : Profil */}
           <section className="flex-1 flex flex-col items-center justify-center w-full px-4 py-16 md:py-20 ">
             <div className="space-y-8 max-w-2xl">

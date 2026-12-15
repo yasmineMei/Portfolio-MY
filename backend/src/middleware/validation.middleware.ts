@@ -37,10 +37,22 @@ export const messageValidator = [
 ];
 
 export const projectValidator = [
-  body("title").notEmpty().withMessage("Title is required"),
+  body("title").trim().notEmpty().withMessage("Le titre est requis"),
+  body("description")
+    .trim()
+    .notEmpty()
+    .withMessage("La description est requise"),
   body("category")
     .isIn(["Web", "Mobile", "Data Science", "Other"])
-    .withMessage("La catégorie doit être l'une des suivantes : Web, Mobile, Data Science, Other"),
-  body("description").notEmpty().withMessage("La description est requise"),
-  body("technologies").isArray().withMessage("Les technologies doivent être un tableau"),
+    .withMessage("Catégorie invalide"),
+
+  // Correction pour les technologies
+  body("technologies").custom((value) => {
+    // Si c'est une chaîne (venant de FormData), on tente de la parser
+    const parsed = typeof value === "string" ? JSON.parse(value) : value;
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      throw new Error("Au moins une technologie est requise");
+    }
+    return true;
+  }),
 ];

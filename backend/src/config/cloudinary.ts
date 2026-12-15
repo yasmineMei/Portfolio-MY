@@ -1,10 +1,9 @@
-import { v2 as cloudinary } from 'cloudinary';
-import { config } from './env';
+import { v2 as cloudinary } from "cloudinary";
 
 cloudinary.config({
-    cloud_name: config.cloudinary.cloudName,
-    api_key: config.cloudinary.apiKey,
-    api_secret: config.cloudinary.apiSecret,
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-export default cloudinary;
+export default cloudinary; // L'export par défaut est important

@@ -15,6 +15,8 @@ import {
 
 const router = Router();
 
+
+
 // Routes publiques
 router.post("/", validate(messageValidator), createMessage);
 

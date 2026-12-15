@@ -163,7 +163,11 @@ function RouteComponent() {
                className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden hover:shadow-lg transition-shadow"
              >
                <img
-                 src={project.image}
+                 src={
+                   typeof project.image === "object"
+                     ? project.image.url
+                     : project.image
+                 }
                  alt={project.title}
                  className="w-full h-40 object-cover"
                />

@@ -20,20 +20,18 @@ import { type Project } from "../types";
 // Schéma Zod mis à jour pour correspondre au Backend
 const projectSchema = z.object({
   title: z.string().min(3, "Le titre doit contenir au moins 3 caractères"),
-  category: z.enum(["Web", "Mobile", "Data Science", "Other"], {
-    errorMap: () => ({ message: "Veuillez choisir une catégorie valide" }),
-  }),
+  category: z.string().min(1, "Veuillez choisir une catégorie"),
   description: z
     .string()
     .min(10, "La description doit contenir au moins 10 caractères"),
-  image: z.string().url("URL d'image invalide"),
-  // On gère les URLs optionnelles proprement : si vide -> undefined
+  // On accepte soit un FileList (venant de l'input), soit une string (URL existante)
+  image: z.any().refine((files) => {
+    if (typeof files === "string") return files.length > 0;
+    return files instanceof FileList && files.length > 0;
+  }, "Une image est requise"),
   githubUrl: z.string().url("URL GitHub invalide").optional().or(z.literal("")),
   liveUrl: z.string().url("URL live invalide").optional().or(z.literal("")),
   featured: z.boolean().default(false),
-  order: z.number().default(0),
-  createdAt: z.date().default(() => new Date()), // Ajout de createdAt avec une valeur par défaut
-  updateAt: z.date().default(() => new Date()), // Ajout de updatedAt avec une valeur par défaut
 });
 
 type ProjectFormData = z.infer<typeof projectSchema>;
@@ -46,7 +44,6 @@ interface ProjectFormProps {
 }
 
 export function ProjectForm({ project, onSubmit, onCancel }: ProjectFormProps) {
-  // On utilise 'technologies' pour matcher le backend
   const [technologies, setTechnologies] = useState<string[]>(
     project?.technologies || [],
   );
@@ -58,16 +55,13 @@ export function ProjectForm({ project, onSubmit, onCancel }: ProjectFormProps) {
     formState: { errors },
     setValue,
     watch,
-  } = useForm<ProjectFormData>({
+  } = useForm<any>({
     resolver: zodResolver(projectSchema),
     defaultValues: {
-      title: project?.title || "",
-      category: (project?.category as any) || "Web",
-      description: project?.description || "",
-      image: project?.image || "",
+      ...project,
+      category: project?.category || "Web",
       githubUrl: project?.githubUrl || "",
       liveUrl: project?.liveUrl || "",
-      featured: project?.featured || false,
     },
   });
 
@@ -86,22 +80,16 @@ export function ProjectForm({ project, onSubmit, onCancel }: ProjectFormProps) {
     setTechnologies(technologies.filter((t) => t !== tech));
   };
 
-  const onFormSubmit = (data: ProjectFormData) => {
-    if (technologies.length === 0) {
-      alert("Veuillez ajouter au moins une technologie");
-      return;
-    }
+ const onFormSubmit = (data: any) => {
+   if (technologies.length === 0)
+     return alert("Ajoutez au moins une technologie");
 
-    // Nettoyage des données avant envoi
-    const finalData = {
-      ...data,
-      technologies, // On envoie 'technologies' au lieu de 'stack'
-      githubUrl: data.githubUrl === "" ? undefined : data.githubUrl,
-      liveUrl: data.liveUrl === "" ? undefined : data.liveUrl,
-    };
-
-    onSubmit(finalData);
-  };
+   // On prépare les données pour le parent (Admin page)
+   onSubmit({
+     ...data,
+     technologies,
+   });
+ };
 
   return (
     <form
@@ -156,10 +144,17 @@ export function ProjectForm({ project, onSubmit, onCancel }: ProjectFormProps) {
 
       {/* Image */}
       <div className="space-y-2">
-        <Label htmlFor="image">URL de l'image (Cloudinary ou externe) *</Label>
-        <Input id="image" {...register("image")} placeholder="https://..." />
+        <Label htmlFor="image">Image du projet *</Label>
+        <Input id="image" type="file" accept="image/*" {...register("image")} />
+        {project?.image && typeof project.image === "string" && (
+          <p className="text-xs text-muted-foreground italic">
+            Une image existe déjà. En sélectionner une nouvelle la remplacera.
+          </p>
+        )}
         {errors.image && (
-          <p className="text-sm text-red-600">{errors.image.message}</p>
+          <p className="text-sm text-red-600">
+            {errors.image.message as string}
+          </p>
         )}
       </div>
 

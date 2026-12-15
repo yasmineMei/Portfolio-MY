@@ -23,6 +23,7 @@ import {
   FaCode,
   FaLaptopCode,
   FaDatabase,
+  FaSign,
 } from "react-icons/fa";
 import JeanMarc from "@/images/jean_marc.jpg";
 import Belaid from "@/images/belaid.jfif";
@@ -78,6 +79,30 @@ function RouteComponent() {
         { name: "React", icon: FaCode, color: "blue" },
         { name: "Express", icon: FaLaptopCode, color: "green" },
         { name: "PostgreSQL", icon: FaDatabase, color: "blue" },
+      ],
+      color: "from-purple-500 to-purple-600",
+      bgColor: "bg-gradient-to-br from-purple-50 to-white",
+    },
+    {
+      id: 3,
+      company: "3Ssprings",
+      position: "Stagiaire Product Designer & Développeuse Front-End",
+      location: "Bizerte, Tunisie",
+      period: "2026",
+      type: "Stage",
+      description:
+        "Participation à la conception et au développement d'une application web pour la gestion des ressources humaines, en mettant l'accent sur l'expérience utilisateur et l'interface graphique.",
+      achievements: [
+        "Conception de maquettes et prototypes interactifs avec Figma",
+        "Développement de l'interface utilisateur avec Next.js et Tailwind CSS",
+        "Collaboration avec l'équipe de développement pour intégrer les fonctionnalités back-end",
+        "Optimisation de l'application pour une meilleure performance et accessibilité",
+
+      ],
+      technologies: [
+        { name: "Next.js", icon: FaCode, color: "blue" },
+        { name: "Tailwind CSS", icon: FaLaptopCode, color: "green" },
+        { name: "Figma", icon: FaSign, color: "blue" },
       ],
       color: "from-purple-500 to-purple-600",
       bgColor: "bg-gradient-to-br from-purple-50 to-white",

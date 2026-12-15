@@ -9,71 +9,41 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as HomeRouteImport } from './routes/_home'
-import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as HomeProjetRouteImport } from './routes/_home/projet'
-import { Route as HomeExperienceRouteImport } from './routes/_home/experience'
-import { Route as HomeEducationRouteImport } from './routes/_home/education'
-import { Route as HomeContactRouteImport } from './routes/_home/contact'
-import { Route as HomeAboutRouteImport } from './routes/_home/about'
-import { Route as AdminUserRouteImport } from './routes/_admin/user'
-import { Route as AdminProjectRouteImport } from './routes/_admin/project'
-import { Route as AdminMessagesRouteImport } from './routes/_admin/messages'
+import { Route as AdminRouteImport } from './routes/_admin'
+import { Route as HomeRouteImport } from './routes/_home'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as AdminDashboardRouteImport } from './routes/_admin/dashboard'
+import { Route as AdminMessagesRouteImport } from './routes/_admin/messages'
+import { Route as AdminProjectRouteImport } from './routes/_admin/project'
+import { Route as AdminUserRouteImport } from './routes/_admin/user'
+import { Route as HomeAboutRouteImport } from './routes/_home/about'
+import { Route as HomeContactRouteImport } from './routes/_home/contact'
+import { Route as HomeEducationRouteImport } from './routes/_home/education'
+import { Route as HomeExperienceRouteImport } from './routes/_home/experience'
+import { Route as HomeProjetRouteImport } from './routes/_home/projet'
 
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HomeRoute = HomeRouteImport.update({
-  id: '/_home',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/_admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const HomeRoute = HomeRouteImport.update({
+  id: '/_home',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HomeProjetRoute = HomeProjetRouteImport.update({
-  id: '/projet',
-  path: '/projet',
-  getParentRoute: () => HomeRoute,
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const HomeExperienceRoute = HomeExperienceRouteImport.update({
-  id: '/experience',
-  path: '/experience',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeEducationRoute = HomeEducationRouteImport.update({
-  id: '/education',
-  path: '/education',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeContactRoute = HomeContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeAboutRoute = HomeAboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => HomeRoute,
-} as any)
-const AdminUserRoute = AdminUserRouteImport.update({
-  id: '/user',
-  path: '/user',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminProjectRoute = AdminProjectRouteImport.update({
-  id: '/project',
-  path: '/project',
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminMessagesRoute = AdminMessagesRouteImport.update({
@@ -81,10 +51,40 @@ const AdminMessagesRoute = AdminMessagesRouteImport.update({
   path: '/messages',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminDashboardRoute = AdminDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const AdminProjectRoute = AdminProjectRouteImport.update({
+  id: '/project',
+  path: '/project',
   getParentRoute: () => AdminRoute,
+} as any)
+const AdminUserRoute = AdminUserRouteImport.update({
+  id: '/user',
+  path: '/user',
+  getParentRoute: () => AdminRoute,
+} as any)
+const HomeAboutRoute = HomeAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomeContactRoute = HomeContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomeEducationRoute = HomeEducationRouteImport.update({
+  id: '/education',
+  path: '/education',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomeExperienceRoute = HomeExperienceRouteImport.update({
+  id: '/experience',
+  path: '/experience',
+  getParentRoute: () => HomeRoute,
+} as any)
+const HomeProjetRoute = HomeProjetRouteImport.update({
+  id: '/projet',
+  path: '/projet',
+  getParentRoute: () => HomeRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -182,27 +182,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_home': {
-      id: '/_home'
-      path: ''
-      fullPath: ''
-      preLoaderRoute: typeof HomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_admin': {
-      id: '/_admin'
-      path: ''
-      fullPath: ''
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -210,53 +189,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_home/projet': {
-      id: '/_home/projet'
-      path: '/projet'
-      fullPath: '/projet'
-      preLoaderRoute: typeof HomeProjetRouteImport
-      parentRoute: typeof HomeRoute
+    '/_admin': {
+      id: '/_admin'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_home/experience': {
-      id: '/_home/experience'
-      path: '/experience'
-      fullPath: '/experience'
-      preLoaderRoute: typeof HomeExperienceRouteImport
-      parentRoute: typeof HomeRoute
+    '/_home': {
+      id: '/_home'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_home/education': {
-      id: '/_home/education'
-      path: '/education'
-      fullPath: '/education'
-      preLoaderRoute: typeof HomeEducationRouteImport
-      parentRoute: typeof HomeRoute
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_home/contact': {
-      id: '/_home/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof HomeContactRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/about': {
-      id: '/_home/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof HomeAboutRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_admin/user': {
-      id: '/_admin/user'
-      path: '/user'
-      fullPath: '/user'
-      preLoaderRoute: typeof AdminUserRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/_admin/project': {
-      id: '/_admin/project'
-      path: '/project'
-      fullPath: '/project'
-      preLoaderRoute: typeof AdminProjectRouteImport
+    '/_admin/dashboard': {
+      id: '/_admin/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/messages': {
@@ -266,12 +224,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMessagesRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/_admin/dashboard': {
-      id: '/_admin/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AdminDashboardRouteImport
+    '/_admin/project': {
+      id: '/_admin/project'
+      path: '/project'
+      fullPath: '/project'
+      preLoaderRoute: typeof AdminProjectRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/_admin/user': {
+      id: '/_admin/user'
+      path: '/user'
+      fullPath: '/user'
+      preLoaderRoute: typeof AdminUserRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_home/about': {
+      id: '/_home/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof HomeAboutRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/_home/contact': {
+      id: '/_home/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof HomeContactRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/_home/education': {
+      id: '/_home/education'
+      path: '/education'
+      fullPath: '/education'
+      preLoaderRoute: typeof HomeEducationRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/_home/experience': {
+      id: '/_home/experience'
+      path: '/experience'
+      fullPath: '/experience'
+      preLoaderRoute: typeof HomeExperienceRouteImport
+      parentRoute: typeof HomeRoute
+    }
+    '/_home/projet': {
+      id: '/_home/projet'
+      path: '/projet'
+      fullPath: '/projet'
+      preLoaderRoute: typeof HomeProjetRouteImport
+      parentRoute: typeof HomeRoute
     }
   }
 }

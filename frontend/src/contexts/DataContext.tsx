@@ -19,13 +19,18 @@ export interface Message {
 }
 
 interface Project {
-  id: string;
+  _id: string;
+  id?: string;
   title: string;
-  category: "Web" | "Mobile" | "Data Science" | "Other";
+  category: "Web" | "Mobile" | "IA" | "Other";
   description: string;
-  image: string;
+  image: {
+    url: string;
+    publicId: string;
+  } | string;
   technologies: string[];
   githubUrl?: string;
+  liveUrl: string | undefined;
   featured: boolean;
   order: number;
   createdAt: string;
@@ -37,6 +42,7 @@ interface DataContextType {
   projects: Project[];
   loading: boolean;
   refreshData: () => void;
+  setProjects: React.Dispatch<React.SetStateAction<Project[]>>;
   updateMessage: (id: string, data: Partial<Message>) => Promise<void>;
   deleteMessage: (id: string) => Promise<void>;
 }
@@ -51,37 +57,30 @@ export function DataProvider({ children }: { children: ReactNode }) {
   // 2. Fonction de récupération des données
   const fetchData = async () => {
     const token = localStorage.getItem("token");
-
-    if (!token) {
-      console.warn("Accès dashboard : Pas de token trouvé.");
-      setLoading(false);
-      return;
-    }
+    setLoading(true);
 
     try {
-      const resMsg = await fetch("http://localhost:5000/api/messages", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const dataMsg = await resMsg.json();
-      console.log("Debug API Messages:", dataMsg);
+      // On lance les deux requêtes en parallèle
+      const [resMsg, resProj] = await Promise.all([
+        fetch("http://localhost:5000/api/messages", {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch("http://localhost:5000/api/projects"), // Souvent public // Exemple pour une troisième API
+      ]);
 
       if (resMsg.ok) {
-        // On gère les différents formats de réponse possibles du backend
-        const extractedMessages = Array.isArray(dataMsg)
-          ? dataMsg
-          : dataMsg.messages || dataMsg.data || [];
+        const data = await resMsg.json();
+        setMessages(data.messages || data.data || data);
+      }
 
-        setMessages(extractedMessages);
-      } else {
-        console.error("Erreur API:", resMsg.status);
+      if (resProj.ok) {
+        const result = await resProj.json();
+        // On s'adapte à la structure { success: true, data: [...] }
+        const projectsData = result.data || result.projects || result;
+        setProjects(Array.isArray(projectsData) ? projectsData : []);
       }
     } catch (error) {
-      console.error("Erreur de connexion au serveur :", error);
+      console.error("Erreur FetchData:", error);
     } finally {
       setLoading(false);
     }
@@ -134,6 +133,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       value={{
         messages,
         projects,
+        setProjects, 
         loading,
         refreshData: fetchData,
         updateMessage,

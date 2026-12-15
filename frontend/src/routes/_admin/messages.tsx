@@ -28,7 +28,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Message } from "../../types";
+import {type Message } from "../../types";
 
 export const Route = createFileRoute("/_admin/messages")({
   component: RouteComponent,

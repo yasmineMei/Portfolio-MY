@@ -9,15 +9,22 @@ export interface Message {
 }
 
 export interface Project {
-  id: string;
+  _id: string; // Utilise _id par cohérence avec MongoDB
   title: string;
+  category: "Web" | "Mobile" | "Data Science" | "Other";
   description: string;
-  image: string;
+  image: {
+    // CORRECTION ICI
+    url: string;
+    publicId: string;
+  };
   technologies: string[];
   githubUrl?: string;
   liveUrl?: string;
   featured: boolean;
+  order: number;
   createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface Experience {

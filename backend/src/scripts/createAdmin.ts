@@ -15,9 +15,11 @@ const createAdmin = async () => {
     const existingAdmin = await User.findOne({ email: adminEmail });
 
     if (existingAdmin) {
-      console.log("Admin existe déjà.");
+      existingAdmin.password = adminPassword; // le hook pre('save') hashera, s'il existe
+      await existingAdmin.save();
+      console.log("Mot de passe admin réinitialisé.");
       process.exit(0);
-    }
+   }
 
     // Create admin
     await User.create({
