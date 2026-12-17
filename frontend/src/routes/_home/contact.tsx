@@ -1,92 +1,135 @@
-import { API_URL } from "@/lib/api";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent, type ChangeEvent } from "react";
-import {
-  FaLinkedin,
-  FaGithub,
-  FaPhone,
-  FaMailBulk,
-  FaMapPin,
-  FaFacebook,
-  FaInstagram,
-} from "react-icons/fa";
+import { FaLinkedin, FaGithub, FaPhone, FaMailBulk, FaMapPin, FaFacebook } from "react-icons/fa";
+import { apiRequest, errorMessage } from "@/lib/http";
+import { EXTERNAL_LINK, SITE, SOCIAL_LINKS, type SocialName } from "@/lib/site";
+import { Apparition } from "@/components/apparition";
+import { REACTION_BOUTON } from "@/lib/animations";
 
 export const Route = createFileRoute("/_home/contact")({
   component: RouteComponent,
 });
 
-function RouteComponent() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
+const SOCIAL_ICONS: Record<SocialName, typeof FaGithub> = {
+  LinkedIn: FaLinkedin,
+  GitHub: FaGithub,
+  Facebook: FaFacebook,
+};
 
+type Field = "name" | "email" | "subject" | "message";
+type FormValues = Record<Field, string>;
+
+const EMPTY_FORM: FormValues = { name: "", email: "", subject: "", message: "" };
+
+// Mêmes règles que le serveur
+const RULES = { subjectMin: 5, messageMin: 10, messageMax: 5000 };
+
+function validate(values: FormValues): Partial<Record<Field, string>> {
+  const errors: Partial<Record<Field, string>> = {};
+  if (values.name.trim() === "") errors.name = "Indiquez votre nom.";
+  if (values.email.trim() === "") {
+    errors.email = "Indiquez votre adresse e-mail.";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+    errors.email = "Adresse e-mail invalide (exemple : nom@domaine.com).";
+  }
+  if (values.subject.trim().length < RULES.subjectMin) {
+    errors.subject = `Le sujet doit contenir au moins ${RULES.subjectMin} caractères.`;
+  }
+  const messageLength = values.message.trim().length;
+  if (messageLength < RULES.messageMin) {
+    errors.message = `Le message doit contenir au moins ${RULES.messageMin} caractères.`;
+  } else if (messageLength > RULES.messageMax) {
+    errors.message = `Le message est trop long (${RULES.messageMax} caractères maximum).`;
+  }
+  return errors;
+}
+
+function RouteComponent() {
+  const [formData, setFormData] = useState<FormValues>(EMPTY_FORM);
+  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const handleChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
+  const errors = validate(formData);
+  const isFormValid = Object.keys(errors).length === 0;
+  const showError = (field: Field) =>
+    (touched[field] || submitAttempted) && errors[field] ? errors[field] : undefined;
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setSubmitError(null);
   };
 
- const handleSubmit = async (e: FormEvent) => {
-   e.preventDefault();
-   setIsSubmitting(true);
+  const handleBlur = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const name = e.target.name as Field;
+    setTouched((prev) => ({ ...prev, [name]: true }));
+  };
 
-   try {
-     const response = await fetch(`${API_URL}/api/messages`, {
-       method: "POST",
-       headers: {
-         "Content-Type": "application/json",
-       },
-       body: JSON.stringify({
-         name: formData.name,
-         email: formData.email,
-         subject: formData.subject,
-         message: formData.message,
-       }),
-     });
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmitAttempted(true);
+    setSubmitSuccess(false);
+    if (!isFormValid) {
+      const firstInvalid = (Object.keys(errors) as Field[])[0];
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
 
-     const data = await response.json();
+    setIsSubmitting(true);
+    setSubmitError(null);
+    try {
+      await apiRequest("/api/messages", {
+        method: "POST",
+        body: {
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          subject: formData.subject.trim(),
+          message: formData.message.trim(),
+        },
+      });
+      setSubmitSuccess(true);
+      setFormData(EMPTY_FORM);
+      setTouched({});
+      setSubmitAttempted(false);
+    } catch (error) {
+      setSubmitError(
+        `Le message n'a pas pu être envoyé. ${errorMessage(error)} Vous pouvez aussi m'écrire directement à ${SITE.email}.`,
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
-     if (!response.ok) {
-       throw new Error(data.message || "Erreur lors de l'envoi");
-     }
+  const inputClass = (field: Field) =>
+    `w-full px-3 sm:px-4 py-2.5 sm:py-3 border-2 ${
+      showError(field) ? "border-red-400" : "border-gray-200"
+    } rounded-xl bg-white text-gray-900 focus:border-[#c76140] focus:ring-2 focus:ring-[#c76140]/20 transition-all outline-none text-sm sm:text-base`;
 
-     // Succès
-     setSubmitSuccess(true);
-     setFormData({
-       name: "",
-       email: "",
-       subject: "",
-       message: "",
-     });
+  const fieldProps = (field: Field) => ({
+    id: field,
+    name: field,
+    value: formData[field],
+    onChange: handleChange,
+    onBlur: handleBlur,
+    disabled: isSubmitting,
+    "aria-invalid": showError(field) ? true : undefined,
+    "aria-describedby": `${field}-hint`,
+    className: inputClass(field),
+  });
 
-     // Cacher le message de succès après 5 secondes
-     setTimeout(() => setSubmitSuccess(false), 5000);
-   } catch (error) {
-     console.error("Erreur lors de l'envoi:", error);
-     alert(
-       "Impossible d'envoyer le message. Vérifiez que le serveur est lancé.",
-     );
-   } finally {
-     setIsSubmitting(false);
-   }
- };
-
-  const isFormValid = () => {
+  const fieldHint = (field: Field, hint?: string) => {
+    const error = showError(field);
     return (
-      formData.name.trim() !== "" &&
-      formData.email.trim() !== "" &&
-      formData.subject.trim() !== "" &&
-      formData.message.trim() !== ""
+      <p
+        id={`${field}-hint`}
+        className={`text-xs sm:text-sm ${error ? "text-red-600" : "text-gray-500"}`}
+        aria-live="polite"
+      >
+        {error ?? hint}
+      </p>
     );
   };
 
@@ -97,7 +140,7 @@ function RouteComponent() {
         className="flex flex-col items-center justify-center w-full mx-auto px-4 sm:px-6 lg:px-8
         pt-20 sm:pt-24 md:pt-28 lg:pt-32 pb-8 sm:pb-10 md:pb-12"
       >
-        <div className="max-w-xl text-center">
+        <Apparition className="max-w-xl text-center">
           <h1 className="text-3xl sm:text-4xl md:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4">
             Contactez-
             <span className="text-[#c76140] dark:text-[#e07b5c]">Moi</span>
@@ -105,16 +148,16 @@ function RouteComponent() {
 
           <div className="w-20 h-1 bg-[#c76140] mx-auto mt-6 rounded-full mb-3"></div>
 
-          <p className="text-white dark:text-gray-300 font-medium max-w-2xl mx-auto mt-2 text-sm sm:text-base">
+          <p className="hero-text text-white font-medium max-w-2xl mx-auto mt-2 text-sm sm:text-base">
             Une question ? Un projet ? N'hésitez pas à me contacter, je vous
             répondrai dans les plus brefs délais.
           </p>
-        </div>
+        </Apparition>
       </section>
 
       {/* Message de succès */}
       {submitSuccess && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <Apparition className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6" role="status">
           <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded-r-lg">
             <div className="flex items-center">
               <div className="flex-shrink-0">
@@ -140,24 +183,23 @@ function RouteComponent() {
               </div>
             </div>
           </div>
-        </div>
+        </Apparition>
       )}
 
       {/* Section Formulaire et Infos de Contact */}
       <section className="py-8 sm:py-10 md:py-12 lg:py-16 px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-800">
-        <div className="max-w-7xl mx-10">
+        <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
             {/* Formulaire à gauche */}
-            <div className="w-full p-6 sm:p-8 md:p-10 ">
+            <Apparition className="w-full p-6 sm:p-8 md:p-10 ">
               <h3 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">
                 Envoyez-moi un message
               </h3>
               <p className="text-gray-600 dark:text-gray-300 mb-6 text-sm sm:text-base">
-                Remplissez le formulaire ci-dessous et je vous répondrai sous
-                24h.
+                Remplissez le formulaire ci-dessous et je vous répondrai dans les plus brefs délais.
               </p>
 
-              <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
                 {/* Nom */}
                 <div className="space-y-2">
                   <label
@@ -167,19 +209,12 @@ function RouteComponent() {
                     Nom complet <span className="text-red-500">*</span>
                   </label>
                   <input
-                    id="name"
-                    name="name"
+                    {...fieldProps("name")}
                     type="text"
-                    required
-                    value={formData.name}
-                    onChange={handleChange}
-                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border-2 border-gray-200 dark:border-gray-700 
-                       rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white 
-                       focus:border-[#c76140] focus:ring-2 focus:ring-[#c76140]/20 
-                       transition-all outline-none text-sm sm:text-base"
+                    autoComplete="name"
                     placeholder="Votre nom et prénom"
-                    disabled={isSubmitting}
                   />
+                  {fieldHint("name")}
                 </div>
 
                 {/* Email */}
@@ -191,19 +226,12 @@ function RouteComponent() {
                     Adresse email <span className="text-red-500">*</span>
                   </label>
                   <input
-                    id="email"
-                    name="email"
+                    {...fieldProps("email")}
                     type="email"
-                    required
-                    value={formData.email}
-                    onChange={handleChange}
-                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border-2 border-gray-200 dark:border-gray-700 
-                       rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white 
-                       focus:border-[#c76140] focus:ring-2 focus:ring-[#c76140]/20 
-                       transition-all outline-none text-sm sm:text-base"
+                    autoComplete="email"
                     placeholder="exemple@domaine.com"
-                    disabled={isSubmitting}
                   />
+                  {fieldHint("email")}
                 </div>
 
                 {/* Sujet */}
@@ -215,19 +243,12 @@ function RouteComponent() {
                     Sujet <span className="text-red-500">*</span>
                   </label>
                   <input
-                    id="subject"
-                    name="subject"
+                    {...fieldProps("subject")}
                     type="text"
-                    required
-                    value={formData.subject}
-                    onChange={handleChange}
-                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border-2 border-gray-200 dark:border-gray-700 
-                       rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white 
-                       focus:border-[#c76140] focus:ring-2 focus:ring-[#c76140]/20 
-                       transition-all outline-none text-sm sm:text-base"
+                    autoComplete="off"
                     placeholder="Objet de votre demande"
-                    disabled={isSubmitting}
                   />
+                  {fieldHint("subject", `${RULES.subjectMin} caractères minimum.`)}
                 </div>
 
                 {/* Message */}
@@ -239,37 +260,37 @@ function RouteComponent() {
                     Votre message <span className="text-red-500">*</span>
                   </label>
                   <textarea
-                    id="message"
-                    name="message"
-                    required
+                    {...fieldProps("message")}
                     rows={6}
-                    value={formData.message}
-                    onChange={handleChange}
-                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 border-2 border-gray-200 dark:border-gray-700 
-                       rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white 
-                       focus:border-[#c76140] focus:ring-2 focus:ring-[#c76140]/20 
-                       transition-all outline-none resize-none text-sm sm:text-base"
+                    maxLength={RULES.messageMax}
+                    className={`${inputClass("message")} resize-none`}
                     placeholder="Décrivez votre projet ou votre besoin..."
-                    disabled={isSubmitting}
                   />
+                  {fieldHint("message", `${RULES.messageMin} caractères minimum (${formData.message.trim().length} saisi${formData.message.trim().length > 1 ? "s" : ""}).`)}
                 </div>
 
                 {/* Bouton */}
+                {submitError && (
+                  <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                    {submitError}
+                  </div>
+                )}
+
                 <button
                   type="submit"
-                  disabled={isSubmitting || !isFormValid()}
+                  disabled={isSubmitting}
                   className={`w-full py-3 sm:py-4 mt-4 text-white font-bold text-base sm:text-lg 
-                    rounded-xl transition-all duration-300 hover:scale-105 
-                    shadow-lg hover:shadow-xl flex items-center justify-center gap-2 group
+                    rounded-xl shadow-lg flex items-center justify-center gap-2 group transition duration-200 ease-out
                     ${
-                      isSubmitting || !isFormValid()
-                        ? "bg-[#c76140] cursor-not-allowed"
-                        : "bg-gray-400 hover:bg-[#b15438]"
+                      isSubmitting || !isFormValid
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : `bg-[#c76140] hover:bg-[#b15438] hover:shadow-xl ${REACTION_BOUTON}`
                     }`}
                 >
                   {isSubmitting ? (
                     <>
                       <svg
+                        aria-hidden="true"
                         className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
@@ -295,6 +316,7 @@ function RouteComponent() {
                     <>
                       <span>Envoyer le message</span>
                       <svg
+                        aria-hidden="true"
                         className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform"
                         fill="none"
                         stroke="currentColor"
@@ -311,19 +333,19 @@ function RouteComponent() {
                   )}
                 </button>
               </form>
-            </div>
+            </Apparition>
 
             {/* Infos de contact à droite */}
-            <div className="w-full py-6 sm:py-8 lg:py-10">
+            <Apparition delai={0.1} className="w-full py-6 sm:py-8 lg:py-10">
               <div className="space-y-4 sm:space-y-6 max-w-md mx-auto lg:mx-0">
                 {/* Badge Téléphone */}
                 <div className="w-full rounded-xl bg-gray-100 dark:bg-gray-900 p-5 sm:p-6 flex flex-col items-center text-center space-y-3 sm:space-y-4 shadow-md">
-                  <FaPhone className="text-[#c76140] w-5 h-5 sm:w-6 sm:h-6" />
+                  <FaPhone aria-hidden="true" className="text-[#c76140] w-5 h-5 sm:w-6 sm:h-6" />
                   <h2 className="font-semibold text-base sm:text-lg text-gray-900 dark:text-white">
                     Numéro de téléphone
                   </h2>
                   <a
-                    href="tel:+21654665760"
+                    href={SITE.phoneHref}
                     className="text-gray-700 dark:text-gray-300 text-sm sm:text-base hover:text-[#c76140] dark:hover:text-[#e07b5c] transition-colors"
                   >
                     +216 54 665 760
@@ -332,12 +354,12 @@ function RouteComponent() {
 
                 {/* Badge Email */}
                 <div className="w-full rounded-xl bg-gray-100 dark:bg-gray-900 p-5 sm:p-6 flex flex-col items-center text-center space-y-3 sm:space-y-4 shadow-md">
-                  <FaMailBulk className="text-[#c76140] w-5 h-5 sm:w-6 sm:h-6" />
+                  <FaMailBulk aria-hidden="true" className="text-[#c76140] w-5 h-5 sm:w-6 sm:h-6" />
                   <h2 className="font-semibold text-base sm:text-lg text-gray-900 dark:text-white">
                     Email
                   </h2>
                   <a
-                    href="mailto:meiteyasmine90@gmail.com"
+                    href={`mailto:${SITE.email}`}
                     className="text-gray-700 dark:text-gray-300 text-sm sm:text-base break-all hover:text-[#c76140] dark:hover:text-[#e07b5c] transition-colors"
                   >
                     meiteyasmine90@gmail.com
@@ -346,7 +368,7 @@ function RouteComponent() {
 
                 {/* Badge Localisation */}
                 <div className="w-full rounded-xl bg-gray-100 dark:bg-gray-900 p-5 sm:p-6 flex flex-col items-center text-center space-y-3 sm:space-y-4 shadow-md">
-                  <FaMapPin className="text-[#c76140] w-5 h-5 sm:w-6 sm:h-6" />
+                  <FaMapPin aria-hidden="true" className="text-[#c76140] w-5 h-5 sm:w-6 sm:h-6" />
                   <h2 className="font-semibold text-base sm:text-lg text-gray-900 dark:text-white">
                     Localisation
                   </h2>
@@ -361,54 +383,31 @@ function RouteComponent() {
                     Réseaux sociaux
                   </h2>
 
-                  <div className="flex items-center justify-center gap-3 sm:gap-4">
-                    <a
-                      href="https://linkedin.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 sm:w-12 sm:h-12 bg-white dark:bg-gray-800 rounded-xl flex items-center justify-center 
-                        hover:bg-[#c76140] dark:hover:bg-[#c76140] transition-all duration-300 group shadow-sm"
-                      aria-label="LinkedIn"
-                    >
-                      <FaLinkedin className="text-[#c76140] dark:text-gray-300 group-hover:text-white w-5 h-5 sm:w-6 sm:h-6 transition-colors" />
-                    </a>
-
-                    <a
-                      href="https://facebook.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 sm:w-12 sm:h-12 bg-white dark:bg-gray-800 rounded-xl flex items-center justify-center 
-                        hover:bg-[#c76140] dark:hover:bg-[#c76140] transition-all duration-300 group shadow-sm"
-                      aria-label="Facebook"
-                    >
-                      <FaFacebook className="text-[#c76140] dark:text-gray-300 group-hover:text-white w-5 h-5 sm:w-6 sm:h-6 transition-colors" />
-                    </a>
-
-                    <a
-                      href="https://github.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 sm:w-12 sm:h-12 bg-white dark:bg-gray-800 rounded-xl flex items-center justify-center 
-                        hover:bg-[#c76140] dark:hover:bg-[#c76140] transition-all duration-300 group shadow-sm"
-                      aria-label="GitHub"
-                    >
-                      <FaGithub className="text-[#c76140] dark:text-gray-300 group-hover:text-white w-5 h-5 sm:w-6 sm:h-6 transition-colors" />
-                    </a>
-
-                    <a
-                      href="https://instagram.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 sm:w-12 sm:h-12 bg-white dark:bg-gray-800 rounded-xl flex items-center justify-center 
-                        hover:bg-[#c76140] dark:hover:bg-[#c76140] transition-all duration-300 group shadow-sm"
-                      aria-label="Instagram"
-                    >
-                      <FaInstagram className="text-[#c76140] dark:text-gray-300 group-hover:text-white w-5 h-5 sm:w-6 sm:h-6 transition-colors" />
-                    </a>
-                  </div>
+                  <ul className="flex items-center justify-center gap-3 sm:gap-4">
+                    {SOCIAL_LINKS.map((social) => {
+                      const Icon = SOCIAL_ICONS[social.name];
+                      return (
+                        <li key={social.name}>
+                          <a
+                            href={social.href}
+                            {...EXTERNAL_LINK}
+                            aria-label={`${social.name} (nouvel onglet)`}
+                            title={social.name}
+                            className={`w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-xl flex items-center justify-center 
+                              hover:bg-[#c76140] group shadow-sm ${REACTION_BOUTON}`}
+                          >
+                            <Icon
+                              aria-hidden="true"
+                              className="text-[#c76140] group-hover:text-white w-5 h-5 sm:w-6 sm:h-6 transition-colors"
+                            />
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
               </div>
-            </div>
+            </Apparition>
           </div>
         </div>
       </section>

@@ -1,16 +1,20 @@
 import { Router } from "express";
-import { register, login, getMe } from "../controllers/auth.controller";
+import {
+  login,
+  getMe,
+  updateMe,
+  updatePassword,
+} from "../controllers/auth.controller";
 import { protect } from "../middleware/auth.middleware";
+import { loginLimiter } from "../middleware/rateLimit.middleware";
 
 const router = Router();
 
-// URL complète: POST http://localhost:5000/api/auth/register
-// router.post("/register", register); // Désactivé pour que personne d'autre ne s'inscrive que l'admin initial
+// Pas d'inscription publique : une seule administratrice (voir scripts/createAdmin.ts)
+router.post("/login", loginLimiter, login);
 
-// URL complète: POST http://localhost:5000/api/auth/login
-router.post("/login", login);
-
-// URL complète: GET http://localhost:5000/api/auth/me
 router.get("/me", protect, getMe);
+router.patch("/me", protect, updateMe);
+router.patch("/password", protect, updatePassword);
 
 export default router;

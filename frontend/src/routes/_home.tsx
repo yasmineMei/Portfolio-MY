@@ -1,39 +1,43 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 
 import { Header } from "../components/header";
 import { Footer } from "../components/footer";
-
-import Background from "../images/background.jpg";
+import { AnimationsProvider } from "@/components/apparition";
+import { FondMontagnes } from "@/components/fond-montagnes";
+import { Curseur } from "@/components/curseur";
 
 export const Route = createFileRoute("/_home")({
   component: RouteComponent,
 });
 
+/** Page où le fond prend un léger effet de profondeur : Contact. */
+const avecProfondeur = (pathname: string) => pathname === "/contact";
+
 function RouteComponent() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
   return (
-    <div className="relative min-h-screen bg-white">
-      {/* Image en arrière-plan avec overlay */}
-      <div
-        className="fixed inset-0 bg-cover bg-center bg-no-repeat z-0"
-        style={{ backgroundImage: `url(${Background})` }}
-      >
-        <div className="absolute inset-0 bg-linear-to-b from-white/0 to-white/20" />
-      </div>
+    <AnimationsProvider>
+      <div className="relative min-h-screen bg-white">
+        {/* Image en arrière-plan avec overlay */}
+        <FondMontagnes
+          profondeur={avecProfondeur(pathname)}
+          voile="bg-linear-to-b from-white/0 to-white/20"
+        />
 
-      {/* Contenu au-dessus */}
-      <div className="relative z-10 flex flex-col min-h-screen">
-        <Header />
+        {/* Contenu au-dessus */}
+        <div className="relative z-10 flex flex-col min-h-screen">
+          <Header />
 
-        {/* Main content */}
-        <main className="flex-1">
-          <div className="">
-            {/* Contenu principal */}
+          {/* Contenu principal : chaque page fournit son propre <main> */}
+          <div className="flex flex-1 flex-col">
             <Outlet />
           </div>
-        </main>
 
-        <Footer />
+          <Footer />
+        </div>
       </div>
-    </div>
+      <Curseur />
+    </AnimationsProvider>
   );
 }

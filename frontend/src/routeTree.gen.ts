@@ -12,16 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as HomeRouteImport } from './routes/_home'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as EducationRouteImport } from './routes/education'
+import { Route as ExperienceRouteImport } from './routes/experience'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ProjetRouteImport } from './routes/projet'
 import { Route as AdminDashboardRouteImport } from './routes/_admin/dashboard'
 import { Route as AdminMessagesRouteImport } from './routes/_admin/messages'
 import { Route as AdminProjectRouteImport } from './routes/_admin/project'
 import { Route as AdminUserRouteImport } from './routes/_admin/user'
-import { Route as HomeAboutRouteImport } from './routes/_home/about'
 import { Route as HomeContactRouteImport } from './routes/_home/contact'
-import { Route as HomeEducationRouteImport } from './routes/_home/education'
-import { Route as HomeExperienceRouteImport } from './routes/_home/experience'
-import { Route as HomeProjetRouteImport } from './routes/_home/projet'
+import { Route as ProjetIdRouteImport } from './routes/projet.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,9 +37,29 @@ const HomeRoute = HomeRouteImport.update({
   id: '/_home',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EducationRoute = EducationRouteImport.update({
+  id: '/education',
+  path: '/education',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExperienceRoute = ExperienceRouteImport.update({
+  id: '/experience',
+  path: '/experience',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjetRoute = ProjetRouteImport.update({
+  id: '/projet',
+  path: '/projet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminDashboardRoute = AdminDashboardRouteImport.update({
@@ -61,123 +82,118 @@ const AdminUserRoute = AdminUserRouteImport.update({
   path: '/user',
   getParentRoute: () => AdminRoute,
 } as any)
-const HomeAboutRoute = HomeAboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => HomeRoute,
-} as any)
 const HomeContactRoute = HomeContactRouteImport.update({
   id: '/contact',
   path: '/contact',
   getParentRoute: () => HomeRoute,
 } as any)
-const HomeEducationRoute = HomeEducationRouteImport.update({
-  id: '/education',
-  path: '/education',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeExperienceRoute = HomeExperienceRouteImport.update({
-  id: '/experience',
-  path: '/experience',
-  getParentRoute: () => HomeRoute,
-} as any)
-const HomeProjetRoute = HomeProjetRouteImport.update({
-  id: '/projet',
-  path: '/projet',
-  getParentRoute: () => HomeRoute,
+const ProjetIdRoute = ProjetIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ProjetRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/education': typeof EducationRoute
+  '/experience': typeof ExperienceRoute
   '/login': typeof LoginRoute
+  '/projet': typeof ProjetRouteWithChildren
   '/dashboard': typeof AdminDashboardRoute
   '/messages': typeof AdminMessagesRoute
   '/project': typeof AdminProjectRoute
   '/user': typeof AdminUserRoute
-  '/about': typeof HomeAboutRoute
   '/contact': typeof HomeContactRoute
-  '/education': typeof HomeEducationRoute
-  '/experience': typeof HomeExperienceRoute
-  '/projet': typeof HomeProjetRoute
+  '/projet/$id': typeof ProjetIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/education': typeof EducationRoute
+  '/experience': typeof ExperienceRoute
   '/login': typeof LoginRoute
+  '/projet': typeof ProjetRouteWithChildren
   '/dashboard': typeof AdminDashboardRoute
   '/messages': typeof AdminMessagesRoute
   '/project': typeof AdminProjectRoute
   '/user': typeof AdminUserRoute
-  '/about': typeof HomeAboutRoute
   '/contact': typeof HomeContactRoute
-  '/education': typeof HomeEducationRoute
-  '/experience': typeof HomeExperienceRoute
-  '/projet': typeof HomeProjetRoute
+  '/projet/$id': typeof ProjetIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_admin': typeof AdminRouteWithChildren
   '/_home': typeof HomeRouteWithChildren
+  '/about': typeof AboutRoute
+  '/education': typeof EducationRoute
+  '/experience': typeof ExperienceRoute
   '/login': typeof LoginRoute
+  '/projet': typeof ProjetRouteWithChildren
   '/_admin/dashboard': typeof AdminDashboardRoute
   '/_admin/messages': typeof AdminMessagesRoute
   '/_admin/project': typeof AdminProjectRoute
   '/_admin/user': typeof AdminUserRoute
-  '/_home/about': typeof HomeAboutRoute
   '/_home/contact': typeof HomeContactRoute
-  '/_home/education': typeof HomeEducationRoute
-  '/_home/experience': typeof HomeExperienceRoute
-  '/_home/projet': typeof HomeProjetRoute
+  '/projet/$id': typeof ProjetIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
+    | '/education'
+    | '/experience'
     | '/login'
+    | '/projet'
     | '/dashboard'
     | '/messages'
     | '/project'
     | '/user'
-    | '/about'
     | '/contact'
-    | '/education'
-    | '/experience'
-    | '/projet'
+    | '/projet/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/education'
+    | '/experience'
     | '/login'
+    | '/projet'
     | '/dashboard'
     | '/messages'
     | '/project'
     | '/user'
-    | '/about'
     | '/contact'
-    | '/education'
-    | '/experience'
-    | '/projet'
+    | '/projet/$id'
   id:
     | '__root__'
     | '/'
     | '/_admin'
     | '/_home'
+    | '/about'
+    | '/education'
+    | '/experience'
     | '/login'
+    | '/projet'
     | '/_admin/dashboard'
     | '/_admin/messages'
     | '/_admin/project'
     | '/_admin/user'
-    | '/_home/about'
     | '/_home/contact'
-    | '/_home/education'
-    | '/_home/experience'
-    | '/_home/projet'
+    | '/projet/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   HomeRoute: typeof HomeRouteWithChildren
+  AboutRoute: typeof AboutRoute
+  EducationRoute: typeof EducationRoute
+  ExperienceRoute: typeof ExperienceRoute
   LoginRoute: typeof LoginRoute
+  ProjetRoute: typeof ProjetRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -203,11 +219,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/education': {
+      id: '/education'
+      path: '/education'
+      fullPath: '/education'
+      preLoaderRoute: typeof EducationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/experience': {
+      id: '/experience'
+      path: '/experience'
+      fullPath: '/experience'
+      preLoaderRoute: typeof ExperienceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projet': {
+      id: '/projet'
+      path: '/projet'
+      fullPath: '/projet'
+      preLoaderRoute: typeof ProjetRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_admin/dashboard': {
@@ -238,13 +282,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUserRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/_home/about': {
-      id: '/_home/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof HomeAboutRouteImport
-      parentRoute: typeof HomeRoute
-    }
     '/_home/contact': {
       id: '/_home/contact'
       path: '/contact'
@@ -252,26 +289,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HomeContactRouteImport
       parentRoute: typeof HomeRoute
     }
-    '/_home/education': {
-      id: '/_home/education'
-      path: '/education'
-      fullPath: '/education'
-      preLoaderRoute: typeof HomeEducationRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/experience': {
-      id: '/_home/experience'
-      path: '/experience'
-      fullPath: '/experience'
-      preLoaderRoute: typeof HomeExperienceRouteImport
-      parentRoute: typeof HomeRoute
-    }
-    '/_home/projet': {
-      id: '/_home/projet'
-      path: '/projet'
-      fullPath: '/projet'
-      preLoaderRoute: typeof HomeProjetRouteImport
-      parentRoute: typeof HomeRoute
+    '/projet/$id': {
+      id: '/projet/$id'
+      path: '/$id'
+      fullPath: '/projet/$id'
+      preLoaderRoute: typeof ProjetIdRouteImport
+      parentRoute: typeof ProjetRoute
     }
   }
 }
@@ -293,28 +316,35 @@ const AdminRouteChildren: AdminRouteChildren = {
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface HomeRouteChildren {
-  HomeAboutRoute: typeof HomeAboutRoute
   HomeContactRoute: typeof HomeContactRoute
-  HomeEducationRoute: typeof HomeEducationRoute
-  HomeExperienceRoute: typeof HomeExperienceRoute
-  HomeProjetRoute: typeof HomeProjetRoute
 }
 
 const HomeRouteChildren: HomeRouteChildren = {
-  HomeAboutRoute: HomeAboutRoute,
   HomeContactRoute: HomeContactRoute,
-  HomeEducationRoute: HomeEducationRoute,
-  HomeExperienceRoute: HomeExperienceRoute,
-  HomeProjetRoute: HomeProjetRoute,
 }
 
 const HomeRouteWithChildren = HomeRoute._addFileChildren(HomeRouteChildren)
+
+interface ProjetRouteChildren {
+  ProjetIdRoute: typeof ProjetIdRoute
+}
+
+const ProjetRouteChildren: ProjetRouteChildren = {
+  ProjetIdRoute: ProjetIdRoute,
+}
+
+const ProjetRouteWithChildren =
+  ProjetRoute._addFileChildren(ProjetRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   HomeRoute: HomeRouteWithChildren,
+  AboutRoute: AboutRoute,
+  EducationRoute: EducationRoute,
+  ExperienceRoute: ExperienceRoute,
   LoginRoute: LoginRoute,
+  ProjetRoute: ProjetRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

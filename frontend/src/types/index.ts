@@ -1,47 +1,53 @@
+export type MessageStatus = "lu" | "non-lu";
+
 export interface Message {
   _id: string;
   name: string;
   email: string;
   subject: string;
   message: string;
-  status: "lu" | "non-lu";
+  status: MessageStatus;
   createdAt: string;
 }
 
+export const PROJECT_CATEGORIES = ["Web", "Mobile", "Data Science", "Other"] as const;
+export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number];
+
+export const CATEGORY_LABELS: Record<ProjectCategory, string> = {
+  Web: "Web",
+  Mobile: "Mobile",
+  "Data Science": "Data Science",
+  Other: "Autre",
+};
+
+export const MAX_SCREENSHOTS = 8;
+export const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 Mo
+
+export interface Screenshot {
+  publicId: string;
+  url: string;
+  caption?: string;
+}
+
 export interface Project {
-  _id: string; // Utilise _id par cohérence avec MongoDB
+  _id: string;
   title: string;
-  category: "Web" | "Mobile" | "Data Science" | "Other";
+  category: ProjectCategory;
   description: string;
+  longDescription?: string;
+  role?: string;
+  features?: string[];
+  screenshots?: Screenshot[];
   image: { url: string; publicId: string } | string;
   technologies: string[];
   githubUrl?: string;
+  /** Code privé : le site public affiche « Code privé » au lieu du bouton GitHub. */
+  privateCode?: boolean;
   liveUrl?: string;
   featured: boolean;
   order: number;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface Experience {
-  id: string;
-  company: string;
-  role: string;
-  description: string;
-  startDate: Date;
-  endDate?: Date;
-  current: boolean;
-}
-
-export interface Education {
-  id: string;
-  institution: string;
-  degree: string;
-  field: string;
-  description: string;
-  startDate: Date;
-  endDate?: Date;
-  current: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface User {
@@ -49,5 +55,9 @@ export interface User {
   name: string;
   email: string;
   role: "admin";
-  createdAt: Date;
+  createdAt?: string;
 }
+
+/** URL de l'image principale, quel que soit le format enregistré. */
+export const projectImageUrl = (project: Pick<Project, "image">) =>
+  typeof project.image === "string" ? project.image : project.image?.url;

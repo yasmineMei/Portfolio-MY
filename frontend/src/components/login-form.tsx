@@ -33,7 +33,7 @@ export function LoginForm() {
       } else {
         toast.error(result.message);
       }
-    } catch (error) {
+    } catch {
       toast.error("Erreur de connexion au serveur");
     } finally {
       setLoading(false);

@@ -17,25 +17,38 @@ const app: Express = express();
 // Connect to MongoDB
 connectDB();
 
+/**
+ * Render place l'application derrière un proxy (load balancer) qui ajoute
+ * l'en-tête X-Forwarded-For. On fait confiance à 1 seul saut : req.ip est alors
+ * la vraie adresse du visiteur, ce qui rend la limitation des tentatives fiable
+ * sans permettre de la contourner en falsifiant l'en-tête.
+ * Ajustable avec la variable TRUST_PROXY (nombre de proxys).
+ */
+const trustProxy = process.env.TRUST_PROXY ?? (config.nodeEnv === "production" ? "1" : "0");
+app.set("trust proxy", Number(trustProxy) || false);
+
 // Middleware
 app.use(helmet());
-app.use(
-  cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:5173",
-    credentials: true,
-  }),
-);
 
-// CETTE LIGNE EST LA SOLUTION : Elle permet à Express de lire le JSON envoyé par Postman
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+// FRONTEND_URL peut contenir plusieurs origines séparées par des virgules.
+const allowedOrigins = (config.frontendUrl ?? "")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+if (allowedOrigins.length === 0 && config.nodeEnv !== "production") {
+  allowedOrigins.push("http://localhost:5173"); // serveur de développement Vite
+}
+app.use(cors({ origin: allowedOrigins, credentials: true }));
+
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
 if (config.nodeEnv === "development") {
   app.use(morgan("dev"));
 }
 
 // Routes
-app.use("/api/auth", authRoutes); // La route sera /api/auth/login
+app.use("/api/auth", authRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/upload", uploadRoutes);
@@ -52,25 +65,46 @@ app.get("/health", (req: Request, res: Response) => {
 
 // 404 handler (doit être après les routes)
 app.use((req: Request, res: Response, next: NextFunction) => {
-  next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
+  next(new AppError(`Route introuvable : ${req.originalUrl}`, 404));
 });
 
-// Global error handler
+// Gestionnaire d'erreurs global
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-  err.statusCode = err.statusCode || 500;
-  err.status = err.status || "error";
+  let statusCode: number = err.statusCode || err.status || 500;
+  let message: string = err.message;
+  let isOperational = Boolean(err.isOperational);
+
+  // Erreurs connues traduites en réponses claires
+  if (err instanceof mongoose.Error.ValidationError) {
+    statusCode = 400;
+    message = Object.values(err.errors)[0]?.message ?? "Données invalides";
+    isOperational = true;
+  } else if (err instanceof mongoose.Error.CastError) {
+    statusCode = 400;
+    message = "Identifiant invalide";
+    isOperational = true;
+  } else if (err.type === "entity.parse.failed") {
+    statusCode = 400;
+    message = "Corps de requête JSON invalide";
+    isOperational = true;
+  } else if (err.type === "entity.too.large") {
+    statusCode = 413;
+    message = "Requête trop volumineuse";
+    isOperational = true;
+  }
+
+  if (statusCode >= 500) console.error("Erreur serveur :", err);
 
   if (config.nodeEnv === "development") {
-    res.status(err.statusCode).json({
+    res.status(statusCode).json({
       success: false,
-      error: err,
-      message: err.message,
+      message,
       stack: err.stack,
     });
   } else {
-    res.status(err.statusCode).json({
+    res.status(statusCode).json({
       success: false,
-      message: err.isOperational ? err.message : "Something went wrong",
+      message: isOperational && statusCode < 500 ? message : "Une erreur est survenue",
     });
   }
 });

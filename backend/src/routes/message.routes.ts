@@ -4,21 +4,20 @@ import {
   getAllMessages,
   getMessage,
   markAsRead,
+  updateMessageStatus,
   deleteMessage,
-  replyToMessage, // Ajoute l'import ici
-} from "../controllers/message.controller"; // Vérifie bien que le nom du fichier est exact
+} from "../controllers/message.controller";
 import { protect, restrictTo } from "../middleware/auth.middleware";
 import {
   validate,
   messageValidator,
 } from "../middleware/validation.middleware";
+import { contactLimiter } from "../middleware/rateLimit.middleware";
 
 const router = Router();
 
-
-
-// Routes publiques
-router.post("/", validate(messageValidator), createMessage);
+// Route publique (formulaire de contact), limitée en nombre d'envois
+router.post("/", contactLimiter, validate(messageValidator), createMessage);
 
 // Routes protégées (admin uniquement)
 router.use(protect, restrictTo("admin"));
@@ -26,7 +25,7 @@ router.use(protect, restrictTo("admin"));
 router.get("/", getAllMessages);
 router.get("/:id", getMessage);
 router.patch("/:id/read", markAsRead);
+router.patch("/:id", updateMessageStatus);
 router.delete("/:id", deleteMessage);
-router.post("/:id/reply", replyToMessage); // Plus besoin de messageController.xxx
 
 export default router;

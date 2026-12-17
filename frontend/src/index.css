@@ -66,6 +66,23 @@
   animation: float 3s ease-in-out infinite;
 }
 
+/* Logos de l'accueil : léger flottement (réglages dans src/lib/animations.ts).
+   Désactivé avec « réduire les animations ». */
+@keyframes flottement {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(var(--flottement, -4px));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flottement {
+    animation: flottement 4s ease-in-out infinite;
+  }
+}
+
 /* Configuration de base */
 :root {
   font-family: 'Manrope', system-ui, -apple-system, sans-serif;
@@ -127,6 +144,17 @@ h1, h2, h3, h4, h5, h6 {
 
 li {
   font-family: 'Space Grotesk', monospace;
+}
+
+/* Lisibilité du texte clair posé sur la photo de montagnes */
+.hero-text {
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.7),
+    0 2px 14px rgb(0 0 0 / 0.5);
+}
+
+.footer-text {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.75);
 }
 
 /* ===== Utilitaires ===== */
@@ -326,4 +354,58 @@ input:focus, textarea:focus, select:focus {
   body {
     @apply bg-background text-foreground;
   }
+}
+/* Accueil à page unique : la section Projets compense elle-même son
+   changement de hauteur (voir sections/projets.tsx). L'ancrage automatique
+   du navigateur est coupé pour ne pas compenser deux fois. */
+html {
+  overflow-anchor: none;
+}
+
+/* Curseur animé (src/components/curseur.tsx). Le curseur du système n'est
+   masqué que lorsque le curseur animé fonctionne (classe sur <html>). */
+html.curseur-actif,
+html.curseur-actif * {
+  cursor: none !important;
+}
+
+html.curseur-actif :is(input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]), textarea, [contenteditable=""], [contenteditable="true"]) {
+  cursor: text !important;
+}
+
+.curseur-point,
+.curseur-anneau {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease-out, background-color 0.2s ease-out;
+  will-change: transform;
+}
+
+.curseur-point[data-visible="true"],
+.curseur-anneau[data-visible="true"] {
+  opacity: 1;
+}
+
+/* Liseré blanc : reste visible sur la photo de montagnes et les fonds sombres */
+.curseur-point {
+  width: 6px;
+  height: 6px;
+  background-color: #c76140;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.85);
+}
+
+.curseur-anneau {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #c76140;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5);
+}
+
+.curseur-anneau[data-survol="true"] {
+  background-color: rgb(199 97 64 / 0.1);
 }
