@@ -57,7 +57,7 @@ export function SectionAccueil() {
               animate={{ opacity: 1, y: 0 }}
               transition={arrivee(ARRIVEE.nom)}
             >
-              Meite <span className="text-[#c76140]">Mariama</span>
+              Meite <span className="text-[#c76140]">Yasmine</span>
             </m.h1>
 
             <m.p
